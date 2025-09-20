@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Reports | Sports Scheduler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-tr from-purple-200 via-pink-200 to-yellow-200 min-h-screen p-10">
+
+  <h1 class="text-4xl font-bold text-center mb-8">Admin Reports</h1>
+
+  <div class="max-w-4xl mx-auto mb-6 flex gap-4">
+    <input type="date" id="startDate" class="p-2 border rounded-lg">
+    <input type="date" id="endDate" class="p-2 border rounded-lg">
+    <button onclick="loadReports()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Load Reports</button>
+  </div>
+
+  <div id="reportContainer" class="max-w-4xl mx-auto space-y-4">
+    <!-- Reports will be displayed here -->
+  </div>
+
+  <div class="mt-6 text-center">
+    <a href="index-admin.html" class="text-indigo-600 font-semibold hover:underline">Back to Dashboard</a>
+  </div>
+
+  <script>
+    async function loadReports() {
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+
+      let url = 'http://localhost:5000/api/sessions/reports';
+      const params = [];
+      if (startDate) params.push(`startDate=${startDate}`);
+      if (endDate) params.push(`endDate=${endDate}`);
+      if (params.length) url += `?${params.join('&')}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const container = document.getElementById('reportContainer');
+        container.innerHTML = `
+          <p><strong>Total Sessions:</strong> ${data.totalSessions}</p>
+          <h2 class="text-xl font-bold mt-4">Sessions per Sport:</h2>
+          <ul>
+            ${Object.entries(data.sessionsPerSport).map(([sport, count]) => `<li>${sport}: ${count}</li>`).join('')}
+          </ul>
+        `;
+      } catch (err) {
+        console.error(err);
+        alert('Error loading reports');
+      }
+    }
+
+    // Load reports on page load
+    loadReports();
+  </script>
+
+</body>
+</html>

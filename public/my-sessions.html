@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Sessions | Sports Scheduler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-tr from-purple-200 via-pink-200 to-yellow-200 min-h-screen p-10">
+
+  <h1 class="text-4xl font-bold text-center mb-8">My Sessions</h1>
+
+  <div id="sessionsContainer" class="max-w-4xl mx-auto space-y-6">
+    <!-- Sessions will be displayed here -->
+  </div>
+
+  <div class="mt-6 text-center">
+    <a href="index-player.html" class="text-indigo-600 font-semibold hover:underline">Back to Dashboard</a>
+  </div>
+
+  <script>
+    async function loadMySessions() {
+      const userData = JSON.parse(localStorage.getItem('userData'));
+      if (!userData || !userData._id) {
+        alert("User not logged in!");
+        return;
+      }
+      const userId = userData._id;
+
+      try {
+        const res = await fetch('http://localhost:5000/api/sessions');
+        const sessions = await res.json();
+
+        // Filter sessions created by logged-in user safely
+        const mySessions = sessions.filter(s => s.createdBy && s.createdBy._id && s.createdBy._id.toString() === userId.toString());
+
+        const container = document.getElementById('sessionsContainer');
+
+        if (mySessions.length === 0) {
+          container.innerHTML = "<p class='text-center text-gray-700'>You have not created any sessions.</p>";
+          return;
+        }
+
+        container.innerHTML = mySessions.map(session => {
+          const sportName = session.sport && session.sport.name ? session.sport.name : "Unknown Sport";
+          const teamMembers = Array.isArray(session.teamMemberNames) ? session.teamMemberNames.join(', ') : 'None';
+          const joinedPlayers = Array.isArray(session.players) ? session.players.map(p => p.name || 'Unknown').join(', ') : 'None';
+          const additionalPlayers = session.additionalPlayersNeeded || 0;
+          const canceledText = session.canceled ? `<p class="text-red-600 font-semibold">Canceled: ${session.cancelReason || 'No reason provided'}</p>` : '';
+
+          const cancelButton = !session.canceled ? `<button onclick="cancelSession('${session._id}')" class="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">Cancel Session</button>` : '';
+
+          return `
+            <div class="bg-white p-6 rounded-2xl shadow-md">
+              <h2 class="text-xl font-bold mb-2">${sportName} | ${new Date(session.date).toLocaleString()}</h2>
+              <p><strong>Venue:</strong> ${session.venue || 'Not specified'}</p>
+              <p><strong>Team Members:</strong> ${teamMembers}</p>
+              <p><strong>Joined Players:</strong> ${joinedPlayers}</p>
+              <p><strong>Additional Players Needed:</strong> ${additionalPlayers}</p>
+              ${canceledText}
+              ${cancelButton}
+            </div>
+          `;
+        }).join('');
+
+      } catch (err) {
+        console.error(err);
+        alert('Error loading your sessions. Check if the backend is running and CORS is enabled.');
+      }
+    }
+
+    async function cancelSession(sessionId) {
+      const reason = prompt("Enter reason for cancellation:");
+      if (!reason) return;
+
+      const userId = JSON.parse(localStorage.getItem('userData'))._id;
+
+      try {
+        const res = await fetch('http://localhost:5000/api/sessions/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId, userId, reason })
+        });
+        const data = await res.json();
+        alert(data.message);
+        loadMySessions(); // Refresh the list
+      } catch(err) {
+        console.error(err);
+        alert('Error canceling session');
+      }
+    }
+
+    loadMySessions();
+  </script>
+
+</body>
+</html>

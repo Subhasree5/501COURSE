@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Sport | Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-tr from-purple-200 via-pink-200 to-yellow-200 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white rounded-3xl shadow-2xl p-10 w-96 transform transition-transform hover:scale-105">
+    <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">Create a New Sport</h1>
+
+    <div class="mb-4">
+      <input type="text" id="sportName" placeholder="Enter Sport Name"
+             class="w-full p-4 border rounded-xl focus:ring-2 focus:ring-indigo-400 focus:outline-none text-lg shadow-sm">
+    </div>
+
+    <button onclick="createSport()"
+            class="w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:from-purple-600 hover:to-indigo-500 transition-all">
+      Create Sport
+    </button>
+
+    <p id="message" class="mt-4 text-center text-red-500 font-medium"></p>
+
+    <div class="mt-6 text-center">
+      <a href="index-admin.html" class="text-indigo-600 font-semibold hover:underline">Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    async function createSport(){
+      const name = document.getElementById('sportName').value;
+      const messageEl = document.getElementById('message');
+
+      if(!name) {
+        messageEl.textContent = "Please enter a sport name";
+        messageEl.style.color = "red";
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:5000/api/sports/create', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ name })
+        });
+
+        const result = await res.json();
+        if(res.status === 201){
+          messageEl.textContent = result.message;
+          messageEl.style.color = "green";
+          document.getElementById('sportName').value = '';
+        } else {
+          messageEl.textContent = result.message;
+          messageEl.style.color = "red";
+        }
+      } catch(err){
+        console.error(err);
+        messageEl.textContent = "Error creating sport";
+        messageEl.style.color = "red";
+      }
+    }
+  </script>
+</body>
+</html>

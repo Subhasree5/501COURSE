@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Session | Sports Scheduler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-tr from-purple-200 via-pink-200 to-yellow-200 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white rounded-3xl shadow-2xl p-10 w-96 transform transition-transform hover:scale-105">
+    <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">Create a Session</h1>
+
+    <!-- Sport Dropdown -->
+    <select id="sportSelect" class="w-full p-4 border rounded-xl mb-4 focus:ring-2 focus:ring-indigo-400">
+      <option value="">Select Sport</option>
+    </select>
+
+    <!-- Venue -->
+    <input type="text" id="venue" placeholder="Venue" class="w-full p-4 border rounded-xl mb-4 focus:ring-2 focus:ring-indigo-400">
+
+    <!-- Date -->
+    <input type="date" id="date" class="w-full p-4 border rounded-xl mb-4 focus:ring-2 focus:ring-indigo-400">
+
+    <!-- Team Members -->
+    <input type="text" id="teamMembers" placeholder="Team Members (comma separated)" 
+           class="w-full p-4 border rounded-xl mb-4 focus:ring-2 focus:ring-indigo-400">
+
+    <!-- Additional Players Needed -->
+    <input type="number" id="additionalPlayers" placeholder="Additional Players Needed" class="w-full p-4 border rounded-xl mb-4 focus:ring-2 focus:ring-indigo-400">
+
+    <!-- Submit Button -->
+    <button onclick="createSession()" 
+            class="w-full py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 font-semibold">
+      Create Session
+    </button>
+
+    <!-- Message -->
+    <p id="message" class="mt-4 text-center text-red-500 font-medium"></p>
+
+    <!-- Back to Dashboard -->
+    <div class="mt-6 text-center">
+      <a href="index-player.html" class="text-indigo-600 font-semibold hover:underline">Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    // Load all available sports from backend
+    async function loadSports() {
+      try {
+        const res = await fetch('http://localhost:5000/api/sports');
+        const sports = await res.json();
+        const select = document.getElementById('sportSelect');
+        sports.forEach(sport => {
+          const option = document.createElement('option');
+          option.value = sport._id;
+          option.textContent = sport.name;
+          select.appendChild(option);
+        });
+      } catch(err) {
+        console.error(err);
+      }
+    }
+    loadSports();
+
+    // Create a new session
+    async function createSession() {
+      const sportId = document.getElementById('sportSelect').value;
+      const venue = document.getElementById('venue').value;
+      const date = document.getElementById('date').value;
+      const additionalPlayers = parseInt(document.getElementById('additionalPlayers').value) || 0;
+      const teamMembersInput = document.getElementById('teamMembers').value;
+      const teamMembers = teamMembersInput.split(',').map(name => name.trim()).filter(n => n);
+      const messageEl = document.getElementById('message');
+
+      const user = JSON.parse(localStorage.getItem('userData'));
+
+      if(!sportId || !venue || !date){
+        messageEl.textContent = "Please fill all required fields";
+        messageEl.style.color = "red";
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:5000/api/sessions/create', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            sportId,
+            createdBy: user._id,
+            venue,
+            date,
+            additionalPlayersNeeded: additionalPlayers,
+            teamMembers
+          })
+        });
+
+        const result = await res.json();
+        if(res.status === 201){
+          messageEl.textContent = result.message;
+          messageEl.style.color = "green";
+          document.getElementById('venue').value = '';
+          document.getElementById('date').value = '';
+          document.getElementById('additionalPlayers').value = '';
+          document.getElementById('teamMembers').value = '';
+          document.getElementById('sportSelect').selectedIndex = 0;
+        } else {
+          messageEl.textContent = result.message;
+          messageEl.style.color = "red";
+        }
+      } catch(err){
+        console.error(err);
+        messageEl.textContent = "Error creating session";
+        messageEl.style.color = "red";
+      }
+    }
+  </script>
+</body>
+</html>

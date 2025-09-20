@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard | Sports Scheduler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-purple-100 via-pink-100 to-yellow-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white shadow-xl rounded-b-3xl p-6 text-center mb-10 mx-6">
+    <h1 class="text-4xl font-bold text-gray-800">🏆 Admin Dashboard</h1>
+    <p class="text-gray-600 mt-2">Welcome Admin! Select an option below.</p>
+  </header>
+
+  <!-- Dashboard Options -->
+  <main class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 px-6">
+    
+    <!-- Create Sport -->
+    <div class="bg-white p-8 rounded-3xl shadow-xl text-center hover:shadow-2xl cursor-pointer transition"
+         onclick="window.location.href='create-sport.html'">
+      <div class="text-indigo-600 text-6xl mb-4">⚽</div>
+      <h2 class="text-2xl font-bold mb-2">Create Sport</h2>
+      <p class="text-gray-500">Add new sports to the system.</p>
+    </div>
+
+    <!-- Create Session -->
+    <div class="bg-white p-8 rounded-3xl shadow-xl text-center hover:shadow-2xl cursor-pointer transition"
+         onclick="window.location.href='create-session.html'">
+      <div class="text-purple-600 text-6xl mb-4">📝</div>
+      <h2 class="text-2xl font-bold mb-2">Create Session</h2>
+      <p class="text-gray-500">Create sports sessions/matches.</p>
+    </div>
+
+    <!-- Join Session -->
+    <div class="bg-white p-8 rounded-3xl shadow-xl text-center hover:shadow-2xl cursor-pointer transition"
+         onclick="window.location.href='join-session.html'">
+      <div class="text-green-600 text-6xl mb-4">🤝</div>
+      <h2 class="text-2xl font-bold mb-2">Join Session</h2>
+      <p class="text-gray-500">Join existing sessions.</p>
+    </div>
+
+    <!-- My Sessions -->
+    <div class="bg-white p-8 rounded-3xl shadow-xl text-center hover:shadow-2xl cursor-pointer transition"
+         onclick="window.location.href='my-sessions.html'">
+      <div class="text-yellow-500 text-6xl mb-4">📋</div>
+      <h2 class="text-2xl font-bold mb-2">My Sessions</h2>
+      <p class="text-gray-500">View your created/joined sessions.</p>
+    </div>
+
+    <!-- Reports -->
+    <div class="bg-white p-8 rounded-3xl shadow-xl text-center hover:shadow-2xl cursor-pointer transition"
+         onclick="window.location.href='reports.html'">
+      <div class="text-red-500 text-6xl mb-4">📊</div>
+      <h2 class="text-2xl font-bold mb-2">Reports</h2>
+      <p class="text-gray-500">View session statistics and sport popularity.</p>
+    </div>
+
+    <!-- Logout -->
+    <div class="bg-white p-8 rounded-3xl shadow-xl text-center hover:shadow-2xl cursor-pointer transition"
+         onclick="logout()">
+      <div class="text-gray-800 text-6xl mb-4">🚪</div>
+      <h2 class="text-2xl font-bold mb-2">Logout</h2>
+      <p class="text-gray-500">Sign out from your account.</p>
+    </div>
+
+  </main>
+
+  <script>
+    function logout() {
+      localStorage.removeItem('userData');
+      window.location.href = 'welcome.html';
+    }
+  </script>
+
+</body>
+</html>
